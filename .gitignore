@@ -5,3 +5,5 @@ __pycache__/
 .env
 exports/
 *.export.json
+admin-token.txt
+.venv/
