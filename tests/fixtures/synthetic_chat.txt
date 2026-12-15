@@ -1,0 +1,12 @@
+10/12/2026, 07:00 - Lead One: Each FGD must have 8 to 12 participants. Please ensure this in every village.
+10/12/2026, 07:10 - Worker A: The FGD tool says 6 to 8 participants, which one do we use?
+10/12/2026, 08:00 - Worker A: Completed FGD in unit 12 today
+and we start the next one tomorrow
+10/12/2026, 08:30 - Worker B: <Media omitted>
+10/12/2026, 09:00 - Tech Lead: Upload audio here: https://tinyurl.com/example-audio
+10/12/2026, 09:30 - Worker B: Where do I upload the recordings?
+10/12/2026, 10:00 - Worker A: Which link do I use to upload audio?
+10/12/2026, 10:30 - Worker B: How do I upload audio please?
+10/12/2026, 11:00 - Worker A: Someone stole a phone with recordings in unit 40
+11/12/2026, 07:00 - Lead One: Update: each FGD must have 10 to 12 participants.
+[11/12/26, 08:15:30] Worker B: What is the FGD size?

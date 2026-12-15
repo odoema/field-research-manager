@@ -61,7 +61,7 @@ def test_authority_rule_claim_and_supersede(loaded):
         # the field worker's "6 to 8" is a claim: a conflict plus a draft clarification, never a rule
         conflicts = list(s.scalars(select(Conflict)))
         assert len(conflicts) == 1 and conflicts[0].kind == "claim" and conflicts[0].other_value == "6-8"
-        assert s.scalar(select(func.count()).select_from(Outbox).where(Outbox.kind == "clarification")) == 1
+        assert s.scalar(select(func.count()).select_from(Outbox).where(Outbox.kind == "clarification", Outbox.state == "draft")) == 1  # the stale one was retired
 
 
 def test_two_authorities_dispute_and_nobody_wins(loaded, monkeypatch):

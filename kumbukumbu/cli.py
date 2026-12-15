@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     i = sub.add_parser("ingest"); i.add_argument("file")
     pe = sub.add_parser("load-people"); pe.add_argument("file")
     sub.add_parser("process")
-    sv = sub.add_parser("serve"); sv.add_argument("--port", type=int, default=8000)
+    sv = sub.add_parser("serve"); sv.add_argument("--port", type=int, default=8000); sv.add_argument("--host", default="127.0.0.1")
     a = p.parse_args(argv)
     settings = get_settings()
 
@@ -62,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "serve":
         import uvicorn
         from .web import create_app
-        uvicorn.run(create_app(), host="127.0.0.1", port=a.port)
+        uvicorn.run(create_app(), host=a.host, port=a.port)
     return 0
 
 

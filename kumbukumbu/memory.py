@@ -50,6 +50,18 @@ def _clarification(s: Session, msg: Message, fact: Fact, claimed: str) -> None:
                              "date": f"{fact.created_at:%Y-%m-%d}"}]))
 
 
+def _refresh_clarifications(s: Session, key: str, fact: Fact) -> None:
+    """A rule changed: old draft clarifications quote a stale value, so retire them and
+    redraft one per open claim against the new value."""
+    for o in s.scalars(select(Outbox).where(Outbox.kind == "clarification", Outbox.state == "draft",
+                                            Outbox.reason == f"claim contradicts {key}")):
+        o.state, o.approver, o.decided_at = "rejected", "system: rule changed", utcnow()
+    for c in s.scalars(select(Conflict).where(Conflict.key == key, Conflict.kind == "claim", Conflict.status == "open")):
+        msg = s.get(Message, c.other_message_id)
+        if msg is not None:
+            _clarification(s, msg, fact, c.other_value)
+
+
 def file_fact(s: Session, msg: Message, role: str, key: str, value: str) -> str:
     """Returns what happened: new | same | superseded | disputed | claim | unverified."""
     cur = current_fact(s, key)
@@ -70,8 +82,11 @@ def file_fact(s: Session, msg: Message, role: str, key: str, value: str) -> str:
     if cur.authority_role == role:
         cur.status = "superseded"
         s.flush()
-        s.add(Fact(key=key, value=value, message_id=msg.id, authority_role=role,
-                   replaces_id=cur.id, created_at=msg.ts))
+        new = Fact(key=key, value=value, message_id=msg.id, authority_role=role,
+                   replaces_id=cur.id, created_at=msg.ts)
+        s.add(new)
+        s.flush()
+        _refresh_clarifications(s, key, new)
         return "superseded"
     cur.status = "disputed"
     new = Fact(key=key, value=value, message_id=msg.id, authority_role=role,
@@ -125,3 +140,27 @@ def file_item(s: Session, msg: Message, cls: Classification, threshold: float) -
     if msg.type == "document":
         s.add(Document(message_id=msg.id, name=msg.body[:300], kind="file"))
     return item
+
+
+def resolve_conflict(s: Session, conflict_id: int, chosen_value: str, actor: str) -> str:
+    """A person decides. The chosen value becomes the agreed rule; the rest are superseded."""
+    from .db import audit
+    c = s.get(Conflict, conflict_id)
+    if c is None or c.status != "open":
+        return "not open"
+    live = list(s.scalars(select(Fact).where(Fact.key == c.key, Fact.status != "superseded")))
+    winner = next((f for f in live if f.value == chosen_value), None)
+    for f in live:
+        if f is not winner:
+            f.status = "superseded"
+    if winner is None:
+        s.flush()
+        s.add(Fact(key=c.key, value=chosen_value, message_id=c.other_message_id,
+                   authority_role="manager-decision", replaces_id=live[0].id if live else None,
+                   created_at=utcnow()))
+    else:
+        winner.status = "agreed"
+    for other in s.scalars(select(Conflict).where(Conflict.key == c.key, Conflict.status == "open")):
+        other.status = "resolved"
+    audit(s, actor, "resolve", f"{c.key}={chosen_value}")
+    return "resolved"

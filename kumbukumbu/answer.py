@@ -33,7 +33,7 @@ def compose(s: Session, question_text: str) -> Draft | None:
         label = f.key.split(".", 1)[1]
         lines.append(f"{topic.upper()} {label}: {f.value} (set by {f.authority_role or 'a lead'} on {f.created_at:%d %b %Y}).")
         cites.append(_cite(s, f.message_id, f.authority_role))
-        for c in s.scalars(select(Conflict).where(Conflict.fact_id == f.id, Conflict.status == "open")):
+        for c in s.scalars(select(Conflict).where(Conflict.key == f.key, Conflict.status == "open")):
             lines.append(f"Note: a different value ({c.other_value}) was also mentioned; the study lead has not yet decided.")
     inst = s.scalar(select(Instruction).where(Instruction.topic == topic).order_by(Instruction.id.desc()))
     if inst:
@@ -54,6 +54,10 @@ def draft_answers(s: Session) -> int:
     for q in s.scalars(select(Question).where(Question.answered.is_(False))):
         d = compose(s, q.text)
         if d is None:
+            continue
+        dup = s.scalar(select(Outbox.id).where(Outbox.kind == "answer", Outbox.state == "draft", Outbox.text == d.text))
+        if dup:  # the same answer is already waiting: one draft is enough
+            q.answered = True
             continue
         s.add(Outbox(kind="answer", target=f"reply:{q.message_id}", text=d.text,
                      reason=f"answers question {q.message_id}", citations=d.citations,

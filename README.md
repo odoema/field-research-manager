@@ -6,7 +6,16 @@ Product page: https://odoema.github.io/field-research-manager/ &middot; Design: 
 
 ## Status
 
-Working core (Phase 0 to 1 of the build plan), tested on invented messages. Read-only: it imports an export from a connector, files it, and queues drafts. No sending is wired up.
+**MVP.** A working app you can run today: import a chat, see what the record knows, ask it questions, read a daily brief, settle conflicting rules, and approve drafts. Tested on invented messages (30 tests). Read-only toward WhatsApp: it imports exports and queues drafts; no sending is wired up.
+
+What the MVP does, in order of use:
+
+1. **People** page: set who is the study lead, tech lead, field worker (roles decide who can set a rule).
+2. **Import** page: upload WhatsApp's own *Export chat* text file (no media), or a connector JSON export, into a group on the allow-list. Re-importing is safe: known messages are skipped.
+3. **Today**: open conflicts with one-click "use this value", questions asked 3+ times, counts, kill switch.
+4. **Brief**: new instructions, rule changes, conflicts, incidents, units with no report for 3 days, waiting drafts.
+5. **Ask**: type a question, get a cited answer saved as a draft. Pay questions get no answer.
+6. **Approval queue**: edit, approve or reject every draft. Nothing is sent from the MVP.
 
 | Piece | What it does | File |
 | --- | --- | --- |
@@ -27,14 +36,21 @@ pip install fastapi "sqlalchemy>=2" uvicorn anthropic httpx pytest
 cp .env.example .env            # then export the variables
 python -m pytest -q             # 23 tests, no network, no API key needed
 
+export KUMBUKUMBU_ADMIN_TOKEN=choose-a-long-secret
+python -m kumbukumbu serve      # http://127.0.0.1:8000, then use People and Import
+
+# or from the command line
 python -m kumbukumbu init-db
 python -m kumbukumbu load-people tests/fixtures/synthetic_people.json
 python -m kumbukumbu ingest tests/fixtures/synthetic_forum.json
 python -m kumbukumbu process
-KUMBUKUMBU_ADMIN_TOKEN=choose-a-long-secret python -m kumbukumbu serve   # http://127.0.0.1:8000
 ```
 
 Sign in to the review pages with any username and the admin token as the password. With no token set, every page refuses.
+
+## Deploy
+
+A `Dockerfile` is included. Put the container behind HTTPS (for example on Fly.io, Render or a small VPS), set `KUMBUKUMBU_ADMIN_TOKEN`, `DATABASE_URL` and, optionally, `ANTHROPIC_API_KEY`. Do not expose the pages without the token: with no token every page refuses. The database holds sender names or ids from the chats, so treat it as personal data: restrict access and back it up.
 
 ## Database
 

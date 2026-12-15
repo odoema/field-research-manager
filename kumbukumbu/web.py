@@ -7,15 +7,22 @@ from __future__ import annotations
 import html
 import secrets
 
-from fastapi import Depends, FastAPI, Form, HTTPException
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from sqlalchemy import func, select
 
-from . import checks, outbox
+import datetime as dt
+import json
+
+from . import answer as answer_mod
+from . import checks, digest, memory as memory_mod, outbox, whatsapp_txt
+from .classify import build_classifier
+from .ingest import ingest_messages
+from .pipeline import process
 from .config import get_settings
 from .db import init_db, session_scope
-from .models import Conflict, Fact, Instruction, Item, Link, Message, Outbox
+from .models import Conflict, Fact, Instruction, Item, Link, Message, Outbox, Person, Source
 
 security = HTTPBasic()
 CSS = """body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#faf7f0;color:#14213d}
@@ -36,7 +43,7 @@ def esc(x) -> str:
 
 def page(title: str, body: str) -> HTMLResponse:
     nav = "".join(f'<a href="{h}">{t}</a>' for h, t in
-                  [("/", "Today"), ("/outbox", "Approval queue"), ("/memory", "Memory"), ("/review", "Review")])
+                  [("/", "Today"), ("/brief", "Brief"), ("/ask", "Ask"), ("/outbox", "Approval queue"), ("/memory", "Memory"), ("/review", "Review"), ("/import", "Import"), ("/people", "People")])
     return HTMLResponse(f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
                         f"<title>{esc(title)} · Kumbukumbu</title><style>{CSS}</style>"
                         f"<header><b>Kumbukumbu</b><nav style='display:inline'>{nav}</nav></header><main>{body}</main>")
@@ -69,9 +76,12 @@ def create_app() -> FastAPI:
             if paused:
                 body += "<div class=warn>Kill switch is ON: nothing can be sent.</div>"
             for c in conflicts:
-                f = s.get(Fact, c.fact_id)
+                f = memory_mod.current_fact(s, c.key) or s.get(Fact, c.fact_id)
                 body += (f"<div class=warn><b>Conflict on {esc(c.key)}</b>: the record says {esc(f.value)}; "
-                         f"another message says {esc(c.other_value)} ({esc(c.kind)}). Decide which is right.</div>")
+                         f"another message says {esc(c.other_value)} ({esc(c.kind)}). Decide which is right.<br>"
+                         + "".join(f"<form method=post action=/conflicts/{c.id}/resolve style='display:inline'>"
+                                   f"<input type=hidden name=value value='{esc(v)}'><button>Use {esc(v)}</button></form> "
+                                   for v in dict.fromkeys([f.value, c.other_value])) + "</div>")
             for p in pinned:
                 body += f"<div class=warn>Asked {p['asked']} times, and the record can answer: pin an answer on <b>{esc(p['topic'])}</b>.</div>"
             body += ("<form method=post action=/pause><button class=no>Pause all sending</button></form>" if not paused
@@ -144,5 +154,100 @@ def create_app() -> FastAPI:
             for it in s.scalars(select(Item).where(Item.status == "review").order_by(Item.ts.desc()).limit(100)):
                 body += f"<tr><td>{it.ts:%d %b %H:%M}</td><td>{esc(it.category)}</td><td>{esc(it.summary)}</td><td>{it.confidence:.2f}</td></tr>"
             return page("Review", body + "</table>")
+
+    @app.post("/conflicts/{cid}/resolve")
+    def resolve(cid: int, value: str = Form(...), user: str = Depends(auth)):
+        with session_scope() as s:
+            memory_mod.resolve_conflict(s, cid, value, user)
+        return RedirectResponse("/", 303)
+
+    @app.get("/brief", response_class=HTMLResponse)
+    def brief(user: str = Depends(auth)):
+        with session_scope() as s:
+            text = digest.build(s, dt.datetime.now(dt.timezone.utc).replace(tzinfo=None))
+        return page("Brief", f"<h2>Daily brief</h2><pre style='background:#fff;padding:16px;border:1px solid #e3dccb;white-space:pre-wrap'>{esc(text)}</pre>")
+
+    @app.get("/ask", response_class=HTMLResponse)
+    def ask_form(user: str = Depends(auth)):
+        return page("Ask", "<h2>Ask the record</h2><form method=post action=/ask><textarea name=q placeholder='How many people in an FGD?'></textarea><br><button>Ask</button></form>")
+
+    @app.post("/ask", response_class=HTMLResponse)
+    def ask(q: str = Form(...), user: str = Depends(auth)):
+        with session_scope() as s:
+            d = answer_mod.compose(s, q)
+            if d is None:
+                return page("Ask", f"<h2>Ask the record</h2><div class=warn>The record has no sourced answer to: <b>{esc(q)}</b>. Pay questions are never answered here.</div><a href=/ask>Ask another</a>")
+            s.add(Outbox(kind="answer", target="manual", text=d.text, reason=f"asked: {q[:80]}",
+                         citations=d.citations, created_at=outbox.utcnow()))
+            cites = "; ".join(f"{c.get('role') or 'msg'} {c.get('date','')}" for c in d.citations)
+            return page("Ask", f"<h2>Answer</h2><pre style='background:#fff;padding:16px;border:1px solid #e3dccb;white-space:pre-wrap'>{esc(d.text)}</pre><p><small>Sources: {esc(cites)}</small></p><p>Saved as a draft in the <a href=/outbox>approval queue</a>. <a href=/ask>Ask another</a></p>")
+
+    @app.get("/import", response_class=HTMLResponse)
+    def import_form(user: str = Depends(auth)):
+        with session_scope() as s:
+            srcs = list(s.scalars(select(Source)))
+            opts = "".join(f"<option value={x.id}>{esc(x.name or x.wa_group_id)}</option>" for x in srcs)
+            body = ("<h2>Import a chat</h2><p>Upload WhatsApp's own <b>Export chat</b> text file (without media), or a connector JSON export. "
+                    "Only groups listed below can be imported.</p>"
+                    f"<form method=post action=/import enctype=multipart/form-data><p>Group: <select name=source_id>{opts}</select></p>"
+                    "<p><input type=file name=file accept='.txt,.json' required></p>"
+                    "<p><label><input type=checkbox name=monthfirst value=1> Dates are month/day (US style)</label></p><button>Import and process</button></form>"
+                    "<h2>Add a group</h2><form method=post action=/sources><p>Name: <input name=name required> "
+                    "Group id (for a connector export, its chat id; for a text export, any label): <input name=wa_group_id required></p><button>Add to allow-list</button></form>")
+            return page("Import", body)
+
+    @app.post("/sources")
+    def add_source(name: str = Form(...), wa_group_id: str = Form(...), user: str = Depends(auth)):
+        with session_scope() as s:
+            if not s.scalar(select(Source).where(Source.wa_group_id == wa_group_id)):
+                s.add(Source(name=name, wa_group_id=wa_group_id))
+        return RedirectResponse("/import", 303)
+
+    @app.post("/import", response_class=HTMLResponse)
+    async def do_import(source_id: int = Form(...), file: UploadFile = File(...), monthfirst: str = Form(""),
+                        user: str = Depends(auth)):
+        raw_bytes = await file.read()
+        if len(raw_bytes) > 20_000_000:
+            raise HTTPException(413, "file too large")
+        text = raw_bytes.decode("utf-8", errors="replace")
+        with session_scope() as s:
+            src = s.get(Source, source_id)
+            if src is None or not src.enabled:
+                raise HTTPException(400, "group is not on the allow-list")
+            if file.filename and file.filename.lower().endswith(".json"):
+                msgs = json.loads(text)
+                if isinstance(msgs, dict):
+                    msgs = msgs.get("messages", [])
+            else:
+                msgs = whatsapp_txt.parse_export(text, src.wa_group_id, dayfirst=not monthfirst)
+            res = ingest_messages(s, msgs)
+            stats = process(s, build_classifier(get_settings()), get_settings())
+        return page("Import", f"<h2>Imported</h2><p>{res.stored} new messages, {res.duplicates} already known, {res.refused} refused. "
+                              f"Filed {stats['processed']}, {stats['review']} to review, {stats['drafts']} drafts created.</p>"
+                              "<p><a href=/>Go to Today</a> &middot; <a href=/brief>Daily brief</a></p>")
+
+    @app.get("/people", response_class=HTMLResponse)
+    def people(user: str = Depends(auth)):
+        with session_scope() as s:
+            body = ("<h2>People and roles</h2><p>Roles decide who can set a rule: <b>pi</b> (all), <b>it</b> (upload and link rules), "
+                    "<b>data_lead</b> (codes), <b>finance</b> (pay), <b>field</b> (reports and questions only). "
+                    "For a text export, use the sender name exactly as WhatsApp shows it.</p>"
+                    "<table><tr><th>Sender</th><th>Code</th><th>Role</th><th>Unit</th></tr>")
+            for p in s.scalars(select(Person).order_by(Person.role, Person.code)):
+                body += f"<tr><td>{esc(p.wa_id)}</td><td>{esc(p.code)}</td><td>{esc(p.role)}</td><td>{esc(p.unit)}</td></tr>"
+            body += ("</table><h2>Add or update</h2><form method=post action=/people><p>Sender: <input name=wa_id required> "
+                     "Code: <input name=code> Unit: <input name=unit> Role: <select name=role>"
+                     + "".join(f"<option>{r}</option>" for r in ["field", "pi", "it", "data_lead", "finance", "other"])
+                     + "</select></p><button>Save</button></form>")
+            return page("People", body)
+
+    @app.post("/people")
+    def save_person(wa_id: str = Form(...), code: str = Form(""), unit: str = Form(""), role: str = Form("field"),
+                    user: str = Depends(auth)):
+        with session_scope() as s:
+            p = s.scalar(select(Person).where(Person.wa_id == wa_id)) or Person(wa_id=wa_id)
+            p.code, p.unit, p.role = code, unit, role
+            s.add(p)
+        return RedirectResponse("/people", 303)
 
     return app
