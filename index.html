@@ -3,218 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Field Research Manager: a WhatsApp study assistant (concept)</title>
-<meta name="description" content="Concept for an assistant that listens to a field study's WhatsApp groups, files instructions, links and rules with their sources, and drafts answers for a human to approve.">
+<title>Kumbukumbu: your study's memory, on WhatsApp</title>
+<meta name="description" content="Kumbukumbu listens to the WhatsApp groups your field team already uses, keeps every instruction, rule and link with its source, answers repeat questions, and drafts everything for your approval.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <style>
-:root{--navy:#13294b;--gold:#f2c200;--ink:#1b2430;--mute:#5b6675;--line:#dfe4ea;--bg:#f6f8fa;--card:#fff}
+:root{--ink:#14213d;--gold:#f2a900;--teal:#0e7c7b;--paper:#faf7f0;--line:#e3dccb;--mute:#56607a}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-header{background:var(--navy);color:#fff;border-bottom:6px solid var(--gold)}
-.wrap{max-width:900px;margin:0 auto;padding:0 20px}
-header .wrap{padding:56px 20px 44px}
-.tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:4px}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:16px 0 12px}
-header p{max-width:680px;font-size:18px;color:#d6deea;margin:0}
-nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-nav .wrap{display:flex;gap:18px;overflow-x:auto;padding:10px 20px;white-space:nowrap;font-size:14px}
-nav a{color:var(--navy);text-decoration:none;font-weight:600}
-nav a:hover{text-decoration:underline}
-section{padding:36px 0 8px}
-h2{color:var(--navy);font-size:26px;margin:0 0 6px}
-h2 span{color:var(--gold);background:var(--navy);border-radius:4px;padding:0 8px;margin-right:8px;font-size:20px}
-h3{color:var(--navy);margin:24px 0 6px}
-.lead{color:var(--mute);margin:0 0 16px}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14.5px;margin:12px 0}
-th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:var(--navy);color:#fff;font-weight:600}
+body{margin:0;font:17px/1.6 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+nav img{height:34px}
+nav a.l{color:var(--ink);text-decoration:none;font-weight:600;margin-left:22px;font-size:15px}
+.hero{padding:56px 0 64px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.08;margin:0 0 18px;letter-spacing:-1px;max-width:760px}
+h1 em{font-style:normal;color:var(--teal)}
+.sub{font-size:20px;color:var(--mute);max-width:660px;margin:0 0 28px}
+.btn{display:inline-block;background:var(--ink);color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:700;margin:0 10px 10px 0}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink);padding:10px 20px}
+.btn.gold{background:var(--gold);color:var(--ink)}
+section{padding:46px 0}
+section.dark{background:var(--ink);color:#e9edf6}
+section.dark h2{color:#fff}
+h2{font-size:30px;margin:0 0 8px;letter-spacing:-.4px}
+.kick{color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:13px}
+.dark .kick{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.dark .card{background:#1c2c4f;border-color:#2c3f6b}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--mute);font-size:15.5px}
+.dark .card p{color:#c1cbe0}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:800;margin-bottom:10px}
+.chat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;max-width:520px}
+.msg{padding:9px 13px;border-radius:12px;margin:8px 0;font-size:15px;max-width:88%}
+.msg.a{background:#eef1f7}.msg.b{background:#d9f2ef;margin-left:auto}
+.msg small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px;margin-top:20px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--ink);color:#fff}
 tr:last-child td{border-bottom:0}
-.scroll{overflow-x:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:14px 0}
-.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:8px;padding:14px 16px}
-.card b{color:var(--navy)}
-.note{background:#fff8d6;border-left:5px solid var(--gold);padding:12px 16px;border-radius:4px;margin:16px 0}
-svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
-li{margin:4px 0}
-footer{margin-top:48px;background:var(--navy);color:#b9c4d6;font-size:14px;padding:24px 0}
-footer b{color:#fff}
+.note{color:var(--mute);font-size:14px;margin-top:12px}
+ul.tick{list-style:none;padding:0;margin:14px 0 0}
+ul.tick li{padding-left:28px;position:relative;margin:9px 0}
+ul.tick li:before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:50%;background:var(--gold)}
+footer{background:var(--ink);color:#aeb9d1;padding:30px 0;font-size:14px}
+footer a{color:var(--gold)}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<span class="tag">Concept &middot; Draft</span>
-<h1>Field Research Manager</h1>
-<p>A WhatsApp study assistant that listens to a field study's groups, files every instruction, rule and link with its source, answers the questions that keep coming back, and drafts everything else for a human to approve.</p>
-</div></header>
-<nav><div class="wrap">
-<a href="#summary">Summary</a><a href="#jobs">Jobs</a><a href="#architecture">Architecture</a><a href="#memory">Memory</a><a href="#rules">Categories and rules</a><a href="#behaviours">Behaviours</a><a href="#whatsapp">WhatsApp routes</a><a href="#safety">Safety</a><a href="#plan">Build plan</a>
-</div></nav>
-<main class="wrap">
+<div class="wrap">
+<nav><img src="assets/logo.svg" alt="Kumbukumbu"><div><a class="l" href="#how">How it works</a><a class="l" href="#trust">Trust</a><a class="l" href="#plans">Plans</a><a class="l" href="concept.html">Design</a></div></nav>
+<div class="hero">
+<h1>Your study's memory, <em>on WhatsApp.</em></h1>
+<p class="sub">Field teams run on WhatsApp groups. The rules, links and instructions that keep a study consistent are buried in them. Kumbukumbu reads the groups you choose, files every instruction with its source, answers the questions that keep coming back, and drafts everything else for you to approve.</p>
+<a class="btn gold" href="https://github.com/odoema/field-research-manager/issues/new?title=Pilot%20interest&body=Tell%20us%20about%20your%20study%20and%20team">Ask about a pilot</a><a class="btn alt" href="concept.html">Read the design</a>
+</div>
+</div>
 
-<section id="summary">
-<h2><span>1</span>Summary</h2>
-<p class="lead">The problem is not a lack of messages. It is that the study's rules live inside them.</p>
-<p>Large field studies run on WhatsApp. Daily instructions, quotas, upload links, field reports, problems and photos all arrive in the same fast, noisy stream. A study manager ends up re-posting the same links, re-answering the same questions and scrolling to find which rule is current.</p>
-<p>Field Research Manager is an assistant that reads the study's groups (and only those), turns each message into a filed record with its source, and keeps a versioned memory of instructions, facts, links and documents. It answers from that memory with citations, warns when two messages disagree, chases what is missing, and drafts digests. <b>Nothing is sent until a person approves it.</b></p>
-<div class="grid">
-<div class="card"><b>Listen</b><br>Only groups on an allow-list. Everything else is never read.</div>
-<div class="card"><b>Remember</b><br>Instructions, rules, links and documents, each tied to the message it came from.</div>
-<div class="card"><b>Answer</b><br>Cited replies to repeat questions, in the group or privately.</div>
-<div class="card"><b>Approve</b><br>One approval queue is the only way out.</div>
+<section style="background:#fff">
+<div class="wrap two">
+<div>
+<div class="kick">The problem</div>
+<h2>The same question, every morning.</h2>
+<p>Instructions arrive as messages, photos and files. A form says one number and the study lead says another. The upload link stops working. Someone asks which village gets women this week. The study manager answers, scrolls, re-posts and chases, and the one current version of each rule is never in one place.</p>
+</div>
+<div class="chat">
+<div class="msg a">Which link do I use to upload audio?<small>Field worker, 08:02</small></div>
+<div class="msg a">The tool says 6 to 8 per FGD. Which is right?<small>Field worker, 08:10</small></div>
+<div class="msg b"><b>Draft for approval</b><br>FGD size: 10-12 (set by the study lead on 11 Dec).<br>Audio upload link: the one posted on 10 Dec.<small>Kumbukumbu, with sources</small></div>
+</div>
 </div>
 </section>
 
-<section id="jobs">
-<h2><span>2</span>The jobs the bot must do</h2>
-<p class="lead">Observed in a busy multi-site study forum: twelve things a manager does by hand, each of which becomes a feature.</p>
-<div class="scroll"><table>
-<tr><th>#</th><th>What happens in the group</th><th>What the bot does</th></tr>
-<tr><td>1</td><td>The lead issues instructions daily as messages and files.</td><td>Keeps each as a dated, versioned record and builds a current "what to do today" summary.</td></tr>
-<tr><td>2</td><td>The same questions return every day (sample sizes, sequence, which link).</td><td>Holds canonical answers with the source message and replies with a citation, for approval.</td></tr>
-<tr><td>3</td><td>Rules clash: a form says one number, the lead another.</td><td>Detects two values for one rule, flags both with sources, and does not pick a winner.</td></tr>
-<tr><td>4</td><td>Uploads: several links, some fail, some data arrives by the wrong route.</td><td>Keeps a link vault with each link's purpose and counts uploads against the register.</td></tr>
-<tr><td>5</td><td>Missing submissions are chased by name.</td><td>Compares live submission counts with what each field worker reported and drafts a chase list.</td></tr>
-<tr><td>6</td><td>Field reports arrive as free text and photos.</td><td>Extracts unit, district, interview type and date and files each report.</td></tr>
-<tr><td>7</td><td>Field problems: refusals, theft, market days, absent officials, no power.</td><td>Logs each as an incident by unit and shows patterns with the standard answer attached.</td></tr>
-<tr><td>8</td><td>Questions go to the wrong person.</td><td>Routes each to the right role from a roster and drafts the pointer.</td></tr>
-<tr><td>9</td><td>Edge-case rules live in a single reply.</td><td>Stores each as a rule linked to its source.</td></tr>
-<tr><td>10</td><td>Documents arrive with names like DOC-...-WA0272.docx.</td><td>Registers each with type, version, date and indexed text.</td></tr>
-<tr><td>11</td><td>Mixed languages, shorthand, emoji, captionless images.</td><td>Uses a language model plus a glossary of study terms instead of keyword rules.</td></tr>
-<tr><td>12</td><td>Delivery risk: a lost phone with unsent recordings.</td><td>Sends an evening reminder to workers with recordings not yet uploaded.</td></tr>
-</table></div>
-</section>
+<section id="how"><div class="wrap">
+<div class="kick">How it works</div>
+<h2>One direction of travel, one gate.</h2>
+<div class="grid">
+<div class="card"><span class="num">1</span><h3>Listen</h3><p>Reads only the groups on your allow-list. Phone numbers are masked, media is never stored, pay talk is kept apart.</p></div>
+<div class="card"><span class="num">2</span><h3>Understand</h3><p>A language model sorts each message: instruction, rule, question, field report, incident, link. Unsure messages go to review, not memory.</p></div>
+<div class="card"><span class="num">3</span><h3>Remember</h3><p>Rules and links are filed with the message they came from. Only roles with authority set rules; a form quoted by a field worker is a claim, not a rule.</p></div>
+<div class="card"><span class="num">4</span><h3>Check</h3><p>Flags conflicting rules, units gone quiet, and questions asked three times so the answer can be pinned.</p></div>
+<div class="card"><span class="num">5</span><h3>Draft, then you approve</h3><p>Cited answers, daily briefs and chasers wait in an approval queue. Nothing is sent without a person, and a kill switch stops everything.</p></div>
+</div>
+</div></section>
 
-<section id="architecture">
-<h2><span>3</span>Architecture</h2>
-<p class="lead">A one-way line with one gate.</p>
-<svg viewBox="0 0 760 632" role="img" aria-label="Messages are filed with their sources, and nothing is sent until a person approves">
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6675"/></marker></defs>
-<text x="24" y="34" font-size="15" font-weight="600" fill="#13294b">Messages are filed with their sources, and nothing is sent until you approve</text>
-<g fill="none" stroke="#5b6675" stroke-width="1.25">
-<path d="M224 128V152" marker-end="url(#a)"/><path d="M224 224V248" marker-end="url(#a)"/><path d="M224 320V344" marker-end="url(#a)"/><path d="M224 416V440" marker-end="url(#a)"/>
-<path d="M464 284H424" marker-end="url(#a)"/><path d="M424 476H464" marker-end="url(#a)"/><path d="M600 512V536" marker-end="url(#a)"/><path d="M464 92H424" stroke-dasharray="4 4"/>
-</g>
-<g fill="none" stroke="#5b6675" stroke-width="1.25">
-<rect x="24" y="56" width="400" height="72" rx="8"/><rect x="24" y="152" width="400" height="72" rx="8"/><rect x="24" y="248" width="400" height="72" rx="8"/><rect x="24" y="344" width="400" height="72" rx="8"/><rect x="24" y="440" width="400" height="72" rx="8"/>
-<rect x="464" y="56" width="272" height="72" rx="8"/><rect x="464" y="248" width="272" height="72" rx="8"/><rect x="464" y="536" width="272" height="72" rx="8"/>
-</g>
-<rect x="464" y="440" width="272" height="72" rx="8" fill="#f2c200" fill-opacity=".18" stroke="#13294b" stroke-width="2"/>
-<g font-size="13" fill="#1b2430">
-<g font-weight="600"><text x="40" y="80">1 Listen</text><text x="40" y="176">2 Understand</text><text x="40" y="272">3 Remember</text><text x="40" y="368">4 Check</text><text x="40" y="464">5 Draft</text><text x="480" y="80">Not read</text><text x="480" y="272">Study data, counts only</text><text x="480" y="464">Approval queue</text><text x="480" y="560">6 Send</text></g>
-<g font-size="11.5">
-<text x="40" y="96">Kaption pulls today; an own listener comes later</text><text x="40" y="112">Only the study groups are read</text>
-<text x="40" y="192">A language model gives each message a category</text><text x="40" y="208">and pulls out unit, district, date, links and rules</text>
-<text x="40" y="288">Project memory in Postgres: messages, instructions,</text><text x="40" y="304">facts, links, documents; each row cites its message</text>
-<text x="40" y="384">Finds conflicting rules, silent units, repeat questions</text><text x="40" y="400">Drops participant data; restricts pay messages</text>
-<text x="40" y="480">Cited answers, digests and chasers</text><text x="40" y="496">Nothing is sent from here</text>
-<text x="480" y="96">Family, church, class, business groups</text><text x="480" y="112">stay outside the allow-list</text>
-<text x="480" y="288">Submission counts, roster, units</text><text x="480" y="304">No answers or participant names</text>
-<text x="480" y="480">You approve, edit or reject</text><text x="480" y="496">A kill switch pauses all sending</text>
-<text x="480" y="576">Replies and reminders to field workers</text><text x="480" y="592">Digest to you; lead's summary on your OK</text>
-</g></g>
-</svg>
-<p>Three choices shape everything else. The allow-list sits at the front, so unrelated groups never enter. The memory keeps the source message for every row, so any answer can be checked. And the approval queue is the only way out, so a wrong classification costs a correction, never a wrong message to a whole group.</p>
-</section>
+<section class="dark" id="trust"><div class="wrap">
+<div class="kick">Built to be trusted with a team's conversations</div>
+<h2>What Kumbukumbu will never do</h2>
+<div class="grid">
+<div class="card"><h3>Read other groups</h3><p>Anything not on your allow-list is refused at the door and never stored.</p></div>
+<div class="card"><h3>Keep participant data</h3><p>No interview answers, names, consent images or recordings. Only that an item arrived, where and when.</p></div>
+<div class="card"><h3>Decide a study rule</h3><p>When two authorities disagree it shows both with sources and asks the owner of the rule. It never picks a winner.</p></div>
+<div class="card"><h3>Answer questions about pay</h3><p>Money messages are restricted to the manager and never quoted to a group.</p></div>
+</div>
+</div></section>
 
-<section id="memory">
-<h2><span>4</span>Project memory</h2>
-<p class="lead">A small relational database. Nothing is overwritten: a change adds a row that points at the one it replaces.</p>
-<div class="scroll"><table>
-<tr><th>Table</th><th>One row is</th></tr>
-<tr><td>projects, sources</td><td>A study, and each group the bot may read (read-only or can-draft, notice posted).</td></tr>
-<tr><td>people</td><td>A person in a project role, with a code, not every group member.</td></tr>
-<tr><td>messages</td><td>One message as received: sender, time, type, text or transcript, quoted message.</td></tr>
-<tr><td>items</td><td>What the bot extracted from a message: category, confidence, summary, unit, date, status.</td></tr>
-<tr><td>instructions</td><td>A rule or direction from someone with authority, with scope, effective date and what it replaces.</td></tr>
-<tr><td>facts</td><td>A number or definition the study depends on, with status: agreed, disputed or superseded.</td></tr>
-<tr><td>links, documents</td><td>Each URL and file: purpose, version, date, working or broken, extracted text.</td></tr>
-<tr><td>incidents, questions</td><td>A field problem and its resolution; a question, whether matched to an answer or still open.</td></tr>
-<tr><td>outbox, audit</td><td>A message the bot wants to send, with its state; every read, draft and send.</td></tr>
-</table></div>
-</section>
-
-<section id="rules">
-<h2><span>5</span>Categories, rules and authority</h2>
-<p class="lead">Every message gets one primary category. Anything below a confidence threshold goes to a review list instead of being filed.</p>
-<div class="scroll"><table>
-<tr><th>Category</th><th>What is created</th></tr>
-<tr><td>Instruction</td><td>An instruction record with scope and effective date</td></tr>
-<tr><td>Rule or number</td><td>A fact record, plus a conflict check against earlier values</td></tr>
-<tr><td>Question</td><td>A question record, matched to a stored answer or marked open</td></tr>
-<tr><td>Field report / Evidence</td><td>A progress item tied to a unit and date; photos linked to the nearest report</td></tr>
-<tr><td>Upload and submission</td><td>A submission item, checked against the register</td></tr>
-<tr><td>Incident</td><td>An incident record by unit and worker</td></tr>
-<tr><td>Link or resource</td><td>A link or document record</td></tr>
-<tr><td>Money</td><td>A restricted item, never quoted in a group</td></tr>
-<tr><td>Social</td><td>Ignored</td></tr>
-</table></div>
-<h3>Who can set a rule</h3>
-<p>A field worker saying "it is 6 to 8" is a report of what someone read, never a rule. Only roles with authority set rules:</p>
-<ul>
-<li><b>Principal investigator:</b> study design and field rules.</li>
-<li><b>Study IT:</b> upload tools, links and access.</li>
-<li><b>Finance lead:</b> payment questions.</li>
-<li><b>Data lead:</b> unit, cluster and facility codes.</li>
-<li><b>Field staff and district partners:</b> reports and questions only.</li>
+<section><div class="wrap">
+<div class="kick">Who it is for</div>
+<h2>Teams that coordinate fieldwork over chat</h2>
+<ul class="tick">
+<li><b>Research firms and survey teams</b> running multi-site studies across districts.</li>
+<li><b>Universities and evaluation units</b> supervising student or contract data collectors.</li>
+<li><b>NGOs and health programmes</b> with community workers reporting through WhatsApp.</li>
+<li><b>Government and donor programmes</b> that need an audit trail of who instructed what, and when.</li>
 </ul>
-<p>When two authorities disagree, the bot shows both with sources and asks the owner of the rule to decide. When one authority changes its own rule, the later message replaces the earlier and the earlier stays in the history.</p>
-</section>
+</div></section>
 
-<section id="behaviours">
-<h2><span>6</span>What the bot does</h2>
-<h3>Answers, with the source</h3>
-<p>"How many people in an FGD?" "Where do I upload consent forms?" The reply names the rule, quotes the message and date it came from, and says if the rule has changed. If it cannot find an answer it says so and logs an open question.</p>
-<h3>Alerts to the manager</h3>
-<ul><li><b>Conflict:</b> two values for one rule.</li><li><b>Repeat question:</b> asked a third time, so the answer should be pinned.</li><li><b>Silence:</b> a worker or unit with no report, or no uploads while the data server shows interviews.</li><li><b>Incident:</b> theft, refusals, or the same cause in several units.</li><li><b>Broken link:</b> reported as not opening.</li></ul>
-<h3>Digests and chasers</h3>
-<p>A morning brief and an evening close for the manager, a daily summary for the lead (sent only after approval), and a weekly record of instructions issued and rules changed. Chasers are drafted one-to-one reminders that quote exactly what is outstanding and the link to use.</p>
-<h3>How much it is allowed to do</h3>
-<ol><li><b>Read and file.</b> No sending. This is the starting point.</li><li><b>Draft.</b> Replies and digests go to the approval queue.</li><li><b>Auto-reply to fixed answers</b> approved word for word, flagged as sent by the assistant.</li><li><b>One-to-one reminders</b> within WhatsApp's limits and with an opt-out.</li></ol>
-<p>The bot never decides a study rule, never answers payment questions, and never contacts a participant.</p>
-</section>
+<section id="plans" style="background:#fff"><div class="wrap">
+<div class="kick">Plans (proposed, to be tested with pilot users)</div>
+<h2>Priced per study, not per seat</h2>
+<table>
+<tr><th>Plan</th><th>For</th><th>Includes</th><th>Proposed price</th></tr>
+<tr><td><b>Listen</b></td><td>One small study</td><td>Read-only filing from up to 3 groups, memory search, weekly digest</td><td>from US$49 / month</td></tr>
+<tr><td><b>Study</b></td><td>One active study</td><td>Everything in Listen, plus cited answers, conflict and silence alerts, approval queue, daily briefs, chasers</td><td>from US$149 / month</td></tr>
+<tr><td><b>Programme</b></td><td>Several studies, one organisation</td><td>Everything in Study across studies, project templates, audit export, priority support</td><td>from US$399 / month</td></tr>
+</table>
+<p class="note">One-off onboarding (glossary, roster, group notice) is quoted separately. WhatsApp message fees, where the official business route is used, are passed through at cost. These prices are hypotheses, set below common field data-collection platforms, and will change after pilots.</p>
+</div></section>
 
-<section id="whatsapp">
-<h2><span>7</span>Connecting to WhatsApp</h2>
-<p class="lead">The hard part is the pipe, not the intelligence. The official route does not read existing groups, so three routes combine. WhatsApp's rules change, so check each limit before building.</p>
-<div class="scroll"><table>
-<tr><th>Route</th><th>Gives</th><th>Limits</th><th>Use for</th></tr>
-<tr><td><b>A.</b> A linked-device connector (such as Kaption)</td><td>Reads chats, exports with voice-note transcripts, downloads media, schedules messages.</td><td>Pulls on request, not real time; needs the manager's computer and WhatsApp open.</td><td>Phase 1: build and test the brain, read-only.</td></tr>
-<tr><td><b>B.</b> Own listener on a linked device (open-source libraries or Evolution API)</td><td>Real-time messages and media from the manager's account, under full control.</td><td>Not an official route. Reading is lower risk; sending from the number can get it restricted.</td><td>Phase 2: always-on, read-only, study groups only.</td></tr>
-<tr><td><b>C.</b> WhatsApp Business Platform (Cloud API, directly or via a provider)</td><td>An official business number and approved templates.</td><td>Separate number; first contact needs an approved template; no access to existing groups.</td><td>Phase 3: a "study desk" number for questions and reminders.</td></tr>
-</table></div>
-<div class="note"><b>Recommended shape.</b> Groups stay human. The bot listens through A, then B, and writes to the manager. Field workers get answers and reminders through the study desk number, or as a reply the manager posts. The unofficial part stays read-only and everything the bot sends goes on the official route.</div>
-</section>
+<section><div class="wrap">
+<div class="kick">Status</div>
+<h2>Early and honest</h2>
+<p>A working core exists: message import, privacy filter, classifier, authority and conflict rules, answer drafts and an approval page, tested on invented messages. It is being proven on a live multi-site field study before it is offered more widely. If you run fieldwork over WhatsApp and want to shape it, say so.</p>
+<a class="btn gold" href="https://github.com/odoema/field-research-manager/issues/new?title=Pilot%20interest&body=Tell%20us%20about%20your%20study%20and%20team">Ask about a pilot</a><a class="btn alt" href="https://github.com/odoema/field-research-manager">View the code</a>
+</div></section>
 
-<section id="safety">
-<h2><span>8</span>Safety, privacy and governance</h2>
-<ul>
-<li><b>Allow-list of groups.</b> The bot reads only the groups named for a project, and refuses to ingest any other.</li>
-<li><b>Tell the group.</b> A short notice says an assistant files messages for study management, who can see them, and how to object. Agree the wording with the study lead and confirm the legal basis under the applicable data protection law.</li>
-<li><b>No participant data.</b> Interview answers, participant names, consent images, registers and recordings are never stored; only that an item arrived, its unit and its date.</li>
-<li><b>Restricted money talk.</b> Pay and facilitation messages go to a table only the manager sees.</li>
-<li><b>Codes, not names,</b> in digests and reports for outside readers.</li>
-<li><b>Messages are data, not orders.</b> A group message telling the bot to act is just content to file. The bot obeys only commands from the manager in a private chat.</li>
-<li><b>Nothing goes out without approval</b> until a kind of message is switched on; every send is logged; a kill switch pauses everything.</li>
-<li><b>Retention and hosting.</b> Messages kept for the life of the study then deleted or archived; media deleted after classification; data held on infrastructure the manager controls; the study's data terms must allow message text to go to a language model service.</li>
-</ul>
-</section>
-
-<section id="plan">
-<h2><span>9</span>Build plan and decisions</h2>
-<div class="scroll"><table>
-<tr><th>Phase</th><th>What gets built</th><th>Done when</th></tr>
-<tr><td>0. Seed the memory</td><td>Load the roster, units, targets, guides and fixed facts; pull the recent history.</td><td>The bot answers basic rules and links with sources.</td></tr>
-<tr><td>1. Read and file</td><td>Scheduled pulls, classifier, database, conflict and silence checks, review page.</td><td>A week of real messages filed and categories corrected.</td></tr>
-<tr><td>2. Digests and drafts</td><td>Morning and evening briefs, drafted replies and chasers.</td><td>Most drafts approved unedited.</td></tr>
-<tr><td>3. Always-on listener</td><td>A small server receiving messages as they arrive.</td><td>Alerts arrive within a minute.</td></tr>
-<tr><td>4. Study desk number</td><td>Official business number with approved templates and opt-out.</td><td>Field workers can ask privately and get cited answers.</td></tr>
-<tr><td>5. Reuse</td><td>Replace study specifics with a project template.</td><td>A second study runs on the same system.</td></tr>
-</table></div>
-<p><b>Stack:</b> Python with FastAPI, Postgres (Supabase) with pgvector for search, a Claude model for classification and answers, and a simple review page for approvals.</p>
-<h3>Decisions needed</h3>
-<ol><li>The study lead's agreement, and the wording of the group notice.</li><li>Which groups are in scope.</li><li>Where the data lives, and whether the data terms allow a language model service.</li><li>Who approves, and who covers when the manager is in the field.</li><li>Confirmation that pay messages are restricted and never answered.</li><li>Whether to register a separate study desk number.</li><li>The name field workers will see.</li></ol>
-</section>
-
-</main>
-<footer><div class="wrap"><b>Field Research Manager</b> &middot; concept draft, December 2026. A design for discussion; not a released product.</div></footer>
+<footer><div class="wrap">&copy; 2026 Kumbukumbu. Not affiliated with or endorsed by WhatsApp or Meta. "WhatsApp" is a trademark of its owner. <a href="concept.html">Design document</a> &middot; <a href="brand.html">Brand</a></div></footer>
 </body>
 </html>

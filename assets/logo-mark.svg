@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kumbukumbu mark">
+  <rect x="4" y="4" width="56" height="44" rx="10" fill="#14213D"/>
+  <polygon points="16,46 16,60 31,46" fill="#14213D"/>
+  <path d="M22.5 14v24M24 26.5 39 15.5M24 26.5 40 38" fill="none" stroke="#FAF7F0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="49" cy="15" r="4.5" fill="#F2A900"/>
+</svg>

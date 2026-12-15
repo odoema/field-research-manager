@@ -1,0 +1,162 @@
+[
+ {
+  "id": "msg001",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-10T07:00:00.000Z",
+  "type": "text",
+  "from": "111@c.us",
+  "body": "Each FGD must have 8 to 12 participants. Please ensure this in every village.",
+  "quoted": null
+ },
+ {
+  "id": "msg002",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-10T07:05:00.000Z",
+  "type": "text",
+  "from": "333@c.us",
+  "body": "Good morning",
+  "quoted": null
+ },
+ {
+  "id": "msg003",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-10T07:10:00.000Z",
+  "type": "text",
+  "from": "333@c.us",
+  "body": "The FGD tool says 6 to 8 participants, which one do we use?",
+  "quoted": null
+ },
+ {
+  "id": "msg004",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-10T07:20:00.000Z",
+  "type": "text",
+  "from": "222@c.us",
+  "body": "Upload audio here: https://tinyurl.com/example-audio",
+  "quoted": null
+ },
+ {
+  "id": "msg005",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-10T08:00:00.000Z",
+  "type": "text",
+  "from": "333@c.us",
+  "body": "Which link do I use to upload audio?",
+  "quoted": null
+ },
+ {
+  "id": "msg006",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-10T08:30:00.000Z",
+  "type": "text",
+  "from": "444@c.us",
+  "body": "Where do I upload the recordings?",
+  "quoted": null
+ },
+ {
+  "id": "msg007",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-10T09:00:00.000Z",
+  "type": "text",
+  "from": "333@c.us",
+  "body": "How do I upload audio please?",
+  "quoted": null
+ },
+ {
+  "id": "msg008",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-10T10:00:00.000Z",
+  "type": "text",
+  "from": "333@c.us",
+  "body": "Completed FGD in unit 12 today",
+  "quoted": null
+ },
+ {
+  "id": "msg009",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-10T10:30:00.000Z",
+  "type": "text",
+  "from": "444@c.us",
+  "body": "Someone stole a phone with recordings in unit 40",
+  "quoted": null
+ },
+ {
+  "id": "msg010",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-10T11:00:00.000Z",
+  "type": "text",
+  "from": "444@c.us",
+  "body": "Payment for last week has not come, UGX 50000 pending",
+  "quoted": null
+ },
+ {
+  "id": "msg011",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-10T11:30:00.000Z",
+  "type": "image",
+  "from": "333@c.us",
+  "body": "",
+  "quoted": null
+ },
+ {
+  "id": "msg012",
+  "chatId": "other-family@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-10T12:00:00.000Z",
+  "type": "text",
+  "from": "333@c.us",
+  "body": "Family lunch on Sunday",
+  "quoted": null
+ },
+ {
+  "id": "msg013",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-11T07:00:00.000Z",
+  "type": "text",
+  "from": "111@c.us",
+  "body": "Update: each FGD must have 10 to 12 participants.",
+  "quoted": null
+ },
+ {
+  "id": "msg014",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-11T07:30:00.000Z",
+  "type": "text",
+  "from": "444@c.us",
+  "body": "Call me on +256 772 000 000 or me@example.org",
+  "quoted": null
+ },
+ {
+  "id": "msg015",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-11T08:00:00.000Z",
+  "type": "text",
+  "from": "333@c.us",
+  "body": "What is the FGD size?",
+  "quoted": null
+ },
+ {
+  "id": "msg016",
+  "chatId": "synthetic-study@g.us",
+  "fromMe": false,
+  "timestamp": "2026-12-11T09:00:00.000Z",
+  "type": "text",
+  "from": "111@c.us",
+  "body": "Day 4: please complete the costing tool before leaving the DTLS office.",
+  "quoted": null
+ }
+]

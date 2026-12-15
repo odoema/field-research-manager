@@ -1,0 +1,24 @@
+[
+ {
+  "wa_id": "111@c.us",
+  "code": "PI",
+  "role": "pi"
+ },
+ {
+  "wa_id": "222@c.us",
+  "code": "IT",
+  "role": "it"
+ },
+ {
+  "wa_id": "333@c.us",
+  "code": "RA-01",
+  "role": "field",
+  "unit": "12"
+ },
+ {
+  "wa_id": "444@c.us",
+  "code": "RA-02",
+  "role": "field",
+  "unit": "40"
+ }
+]
