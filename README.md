@@ -18,14 +18,14 @@ Working core (Phase 0 to 1 of the build plan), tested on invented messages. Read
 | Answers | Cited drafts from the record; pay questions are never answered | `answer.py` |
 | Approval gate | draft, approve, send; sending off by default; kill switch | `outbox.py`, `web.py` |
 
-On a real 300-message export with no role roster loaded, the offline classifier files about a third of messages with confidence and sends the rest to review. A Claude classifier and a role roster are expected to raise that a lot; measuring it is the first pilot task.
+On a real 300-message study-forum export with no role roster loaded, the offline classifier now files about 63% of messages with confidence (it was 40% before the first round of tuning) and sends 111 of 300 to review. Counts, not accuracy: precision still has to be measured against hand-labelled messages. A Claude classifier and a role roster are expected to raise that a lot; measuring it is the first pilot task.
 
 ## Run it
 
 ```bash
 pip install fastapi "sqlalchemy>=2" uvicorn anthropic httpx pytest
 cp .env.example .env            # then export the variables
-python -m pytest -q             # 13 tests, no network, no API key needed
+python -m pytest -q             # 23 tests, no network, no API key needed
 
 python -m kumbukumbu init-db
 python -m kumbukumbu load-people tests/fixtures/synthetic_people.json

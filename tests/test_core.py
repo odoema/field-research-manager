@@ -190,3 +190,19 @@ def test_web_needs_token(loaded):
 def test_ddl_has_rls():
     sql = ddl()
     assert "create table" in sql.lower() and sql.count("enable row level security") >= 12
+
+
+@pytest.mark.parametrize("text,msg_type,role,expected", [
+    ("\U0001F64F", "text", "field", "social"),
+    ("Okkkk thanks Doctor", "text", "field", "social"),
+    ("Nope", "text", "field", "social"),
+    ("Village 2. Type of FGD Participants in village 2 and 3. Kindly Clarify", "text", "field", "question"),
+    ("Someone to share the edited tool for costing please", "text", "field", "question"),
+    ("FGD women. Alpha village. Beta sub-county. Gamma district", "text", "field", "field_report"),
+    ("I am sending the audios now", "text", "field", "upload"),
+    ("This is how the photo should look", "image", "field", "evidence"),
+    ("Hello team, please ensure you follow the guide", "text", "pi", "instruction"),
+    ("Hello team, please ensure you follow the guide", "text", "field", "other"),
+])
+def test_rule_classifier_patterns(text, msg_type, role, expected):
+    assert RuleClassifier().classify(text, msg_type, role).category == expected
