@@ -16,7 +16,7 @@ import datetime as dt
 import json
 
 from . import answer as answer_mod
-from . import checks, digest, memory as memory_mod, outbox, whatsapp_txt
+from . import checks, digest, memory as memory_mod, outbox, voice_web, whatsapp_txt
 from .classify import build_classifier
 from .ingest import ingest_messages
 from .pipeline import process
@@ -43,7 +43,7 @@ def esc(x) -> str:
 
 def page(title: str, body: str) -> HTMLResponse:
     nav = "".join(f'<a href="{h}">{t}</a>' for h, t in
-                  [("/", "Today"), ("/brief", "Brief"), ("/ask", "Ask"), ("/outbox", "Approval queue"), ("/memory", "Memory"), ("/review", "Review"), ("/import", "Import"), ("/people", "People")])
+                  [("/", "Today"), ("/brief", "Brief"), ("/ask", "Ask"), ("/voice", "Voice notes"), ("/outbox", "Approval queue"), ("/memory", "Memory"), ("/review", "Review"), ("/import", "Import"), ("/people", "People")])
     return HTMLResponse(f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
                         f"<title>{esc(title)} · Kumbukumbu</title><style>{CSS}</style>"
                         f"<header><b>Kumbukumbu</b><nav style='display:inline'>{nav}</nav></header><main>{body}</main>")
@@ -250,4 +250,5 @@ def create_app() -> FastAPI:
             s.add(p)
         return RedirectResponse("/people", 303)
 
+    voice_web.register(app, auth, page)
     return app

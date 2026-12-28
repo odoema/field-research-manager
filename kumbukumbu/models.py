@@ -166,6 +166,18 @@ class Outbox(Base):
     decided_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True)
 
 
+class VoiceCheck(Base):
+    """A fluent speaker's score for one translated message. Never holds the words."""
+    __tablename__ = "voice_checks"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    language: Mapped[str] = mapped_column(String(10))
+    kind: Mapped[str] = mapped_column(String(10))  # voice | text
+    seconds: Mapped[float] = mapped_column(Float, default=0.0)
+    heard: Mapped[str] = mapped_column(String(10), default="")  # good | partly | wrong
+    meaning: Mapped[str] = mapped_column(String(10))
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime)
+
+
 class Audit(Base):
     __tablename__ = "audit"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

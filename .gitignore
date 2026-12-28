@@ -7,3 +7,4 @@ exports/
 *.export.json
 admin-token.txt
 .venv/
+sunbird-key.txt
